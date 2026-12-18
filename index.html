@@ -68,6 +68,15 @@ main{grid-template-columns:minmax(0,1fr) clamp(400px,38%,608px)}
  #list table{font-size:12px}
  #list th button{font-size:11px}
 }
+
+#explorer #category{
+ -webkit-appearance:none;appearance:none;cursor:pointer;
+ padding-inline:10px 38px;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 5.5 8 10.5 13 5.5' stroke='%23CED4DB' stroke-width='1.8' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+ background-repeat:no-repeat;background-position:right 12px center;background-size:16px 16px;
+}
+@container (max-width:298px){#explorer .filters{grid-template-columns:minmax(0,1fr)}}
+@media(forced-colors:active){#explorer #category{appearance:auto;background-image:none;padding-right:10px}}
 </style>
 <main><a class="jump" href="#explorer">Explore libraries ↓</a><figure id="plot"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1888" height="3234" viewBox="-44 -66 1888 3234" role="img" aria-label="Python in Motion – Data &amp; ML, 40 libraries by PyPI downloads and growth"><rect x="-44" y="-66" width="1888" height="3433" fill="#141618" stroke="none" stroke-width="0" rx="0"/><defs>
 <linearGradient id="twill" x2="0" y2="1"><stop stop-color="#252729"/><stop offset=".45" stop-color="#191b1d"/><stop offset="1" stop-color="#111315"/></linearGradient>
