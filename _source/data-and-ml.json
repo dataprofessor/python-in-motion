@@ -6,7 +6,7 @@
   "screened": 127,
   "default": 5,
   "description": "data and machine learning",
-  "compact_note": "The original Data & ML graphic preserves its eight categories, top five packages per category and fixed dividers at 10 million downloads and zero growth.",
+  "compact_note": "The Data & ML graphic shows the five most downloaded packages in each of nine categories. Category growth uses all ten packages per category.",
   "libraries": [
     {
       "n": "pandas",
