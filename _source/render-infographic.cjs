@@ -9,7 +9,7 @@ const pp=require('puppeteer-core'),path=require('node:path'),{pathToFileURL}=req
  const b=await pp.launch({executablePath:process.env.CHROME_PATH||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true,args:['--disable-background-networking']})
  try{
  const p=await b.newPage()
- await p.setViewport({width:1280,height:960,deviceScaleFactor:2})
+ await p.setViewport({width:1560,height:960,deviceScaleFactor:2})
  await p.goto(pathToFileURL(path.join(dir,'index.html')).href)
  await p.waitForSelector('#graph [data-id]')
  await p.addStyleTag({content:`
@@ -27,7 +27,7 @@ const pp=require('puppeteer-core'),path=require('node:path'),{pathToFileURL}=req
  .tabletop{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:18px}
  .tabletop h2{font-size:27px;letter-spacing:-.025em}
  .tabletop span{color:#c9d2d4;font-size:16px}
- .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+ .grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
  .miniCard{background:#212427;border:1px solid #3c4346;border-radius:14px;padding:15px}
  .miniCard h3{display:flex;align-items:center;gap:6px;font-size:17px;letter-spacing:-.025em;padding-bottom:11px;margin:0 0 11px;border-bottom:1px solid #ffffff29}
  .miniCard h3 b{margin-left:auto;font-size:14px;letter-spacing:0}
@@ -58,18 +58,18 @@ const pp=require('puppeteer-core'),path=require('node:path'),{pathToFileURL}=req
  const copy=canvas.cloneNode(true)
  main.replaceChildren(head,copy)
 
- const shortTitle={'AutoML & optimization':'AutoML & tuning','Cloud ML & deployment':'ML deployment'}
+ const shortTitle={'Data ingestion & transforms':'Ingest & transform','Distributed processing':'Distributed compute','AutoML & optimization':'AutoML & tuning','Cloud ML & deployment':'ML deployment'}
  const grid=document.createElement('div')
  grid.innerHTML='<div class="tabletop"><h2>Top '+defaultDensity+' by 30-day downloads</h2><span>Percentages show growth across all ten libraries in each category.</span></div><div class="grid">'+groups.map(g=>
  '<section class="miniCard" style="--tone:'+color(g.i)+'"><h3>'+icon(g.i)+(shortTitle[g.n]||g.n)+'<b class="'+tone(g.g)+'">'+pct(g.g)+'</b></h3>'+g.items.slice(0,defaultDensity).map(l=>
  '<div class="miniRow"><strong>'+l.n+'</strong><span>'+compact(l.d)+'</span></div><div class="track"><i style="width:'+100*l.d/g.items[0].d+'%"></i></div>').join('')+'</section>').join('')+'</div>'
  main.append(grid)
- main.insertAdjacentHTML('beforeend','<div class="method"><b>SOURCE</b><span>PyPI Stats, excluding mirrors. Nov 17 – Dec 16, 2026 compared with Oct 18 – Nov 16, 2026.</span><b>READING</b><span>Bars compare downloads with the category leader. Downloads include dependencies and automated installs.</span><b>SCALES</b><span>Logarithmic downloads and inverse hyperbolic sine growth. Explore all '+libraries.length+' packages at dataprofessor.github.io/python-in-motion/'+edition+'/</span></div>')
+ main.insertAdjacentHTML('beforeend','<div class="method"><b>SOURCE</b><span>PyPI Stats, excluding mirrors. Nov 17 – Dec 16, 2026 compared with Oct 18 – Nov 16, 2026.</span><b>READING</b><span>Bars compare downloads with the category leader. Downloads include automated installs, dependencies and uses outside AI and ML.</span><b>SCALES</b><span>Logarithmic downloads and inverse hyperbolic sine growth. Explore all '+libraries.length+' packages at dataprofessor.github.io/python-in-motion/'+edition+'/</span></div>')
  document.querySelector('nav.head').remove()
  },edition)
- const html=await p.evaluate(()=>'<html><head>'+document.head.innerHTML+'</head><body>'+document.querySelector('main').outerHTML+document.querySelector('.credits').outerHTML+'</body></html>')
+ const html=await p.evaluate(()=>'<html data-poster="'+document.documentElement.dataset.poster+'"><head>'+document.head.innerHTML+'</head><body>'+document.querySelector('main').outerHTML+document.querySelector('.credits').outerHTML+'</body></html>')
  const print=await b.newPage()
- await print.setViewport({width:1280,height:960,deviceScaleFactor:2})
+ await print.setViewport({width:1560,height:960,deviceScaleFactor:2})
  await print.setContent('<!doctype html>'+html)
  await print.evaluate(()=>document.fonts.ready)
  const size=await print.evaluate(()=>[document.querySelectorAll('.miniRow').length,document.querySelectorAll('#graph [data-id] text').length,[...document.querySelectorAll('.miniRow,.miniCard h3')].filter(n=>n.scrollWidth>n.clientWidth+1||n.offsetHeight>45).map(n=>n.textContent)])

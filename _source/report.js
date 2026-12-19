@@ -19,7 +19,9 @@ const path=(i,r)=>[
  'M0 '+(-r)+'a'+r+' '+r+' 0 1 0 .001 0Z',
  'M0 '+(-1.25*r)+' L'+1.2*r+' 0 0 '+1.25*r+' '+(-1.2*r)+' 0Z',
  'M0 '+(-r*1.3)+' L'+r*1.2+' '+r+' '+(-r*1.2)+' '+r+'Z',
- 'M'+(-r)+' '+(-r)+'h'+(r*2)+'v'+(r*2)+'h'+(-r*2)+'Z'
+ 'M'+(-r)+' '+(-r)+'h'+(r*2)+'v'+(r*2)+'h'+(-r*2)+'Z',
+ 'M0 '+(1.3*r)+' L'+1.2*r+' '+(-r)+' '+(-1.2*r)+' '+(-r)+'Z',
+ 'M'+(-1.2*r)+' 0 L'+(-.6*r)+' '+(-r)+' '+(.6*r)+' '+(-r)+' '+(1.2*r)+' 0 '+(.6*r)+' '+r+' '+(-.6*r)+' '+r+'Z'
 ][2*Math.floor(i/10)+i%2]
 function icon(i){return '<svg width="16" height="16" viewBox="-8 -8 16 16" aria-hidden="true"><path fill="'+color(i)+'" d="'+path(i,5)+'"/></svg>'}
 const phone=matchMedia('(max-width:960px)')
