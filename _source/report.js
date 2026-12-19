@@ -220,6 +220,7 @@ function refresh(){
  const view=document.querySelector('[data-view][aria-pressed=true]').textContent
  $('summary').textContent=question+' · '+view+(mode==='overview'?' · Top '+overviewN:'')
  $('highlightTitle').textContent=mode==='trends'?'Explore a category':'Library highlight'
+ $('highlight').style.removeProperty('--point')
  $('selection').classList.remove('selected')
  $('selection').textContent=mode==='trends'?'Select a category to explore its ten libraries.':'Select a point on the chart below to see library details and links.'
  clearSearch()
@@ -241,6 +242,7 @@ function choose(l,origin){
   mode='category'
   refresh()
  }
+ $('highlight').style.setProperty('--point',color(l.i))
  $('selection').classList.add('selected')
  markSelection()
  $('selection').innerHTML=`<strong>${l.n}</strong><span>${focusDetails(l)}</span><nav><a href="https://pypi.org/project/${l.k}/" target="_blank" rel="noopener">PyPI ↗</a><a href="${l.url}" target="_blank" rel="noopener">GitHub ↗</a><a href="https://pypistats.org/packages/${l.k}" target="_blank" rel="noopener">PyPI Stats ↗</a></nav>`
@@ -456,7 +458,7 @@ function draw(){
   let r=overview?(small?3.8:4.7):(small?4.1:5.5)
   const accent=lit.has(p.k)
   let desc=p.n+' · '+describe(byKey[p.k])
-  out+=`<g class="${accent?'answerPoint':'mutedPoint'}" data-id="${p.k}" tabindex="0" role="button" aria-label="${desc.replaceAll('&','&amp;')}">${labels.get(p.k)||''}<g transform="translate(${p.x},${p.y})"><circle r="${r+4}" class="hitArea" fill="transparent" stroke="none"/><path style="--point:${color(p.i)}" d="${path(p.i,r)}" fill="${color(p.i)}" stroke="#151719" stroke-width=".8"/></g></g>`
+  out+=`<g class="${accent?'answerPoint':'mutedPoint'}" data-id="${p.k}" style="--point:${color(p.i)}" tabindex="0" role="button" aria-label="${desc.replaceAll('&','&amp;')}">${labels.get(p.k)||''}<g transform="translate(${p.x},${p.y})"><circle r="${r+4}" class="hitArea" fill="transparent" stroke="none"/><path d="${path(p.i,r)}" fill="${color(p.i)}" stroke="#151719" stroke-width=".8"/></g></g>`
  }
  graph.setAttribute('viewBox','0 0 '+W+' '+H)
  graph.innerHTML=out
@@ -465,6 +467,7 @@ function draw(){
 }
 function tooltip(node){
  let l=byKey[node.dataset.id],tip=$('tip')
+ tip.style.setProperty('--point',color(l.i))
  tip.hidden=false
  tip.innerHTML=`<strong>${l.n}</strong>${l.items?'':l.c+'<br>'}${describe(l)}`
  let p=node.querySelector('circle').getBoundingClientRect(),b=$('canvas').getBoundingClientRect()

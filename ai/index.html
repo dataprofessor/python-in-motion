@@ -44,7 +44,7 @@ header .lead{color:var(--mint);font-weight:bold;font-size:clamp(18px,1.4vw,22px)
 #graph [data-id]{cursor:pointer}
 #graph [data-id]:focus-visible{outline:none}
 #tip{position:absolute;pointer-events:none;z-index:2;background:#0c1012;border:1px solid #8fa3ab;border-radius:10px;box-shadow:0 6px 20px #0007;padding:10px 13px;max-width:245px;font-size:14px}
-#tip strong{display:block}
+#tip strong{display:block;color:var(--point)}
 #foot{font-size:13px;color:var(--grey);margin-top:4px}
 #explorer{margin:var(--margin) var(--margin) 0 0;position:sticky;top:12px;min-width:0;border:1px solid var(--edge);border-radius:16px;padding:clamp(14px,1.35vw,22px);background:var(--panel);max-height:calc(100dvh - 24px);overflow:auto;scroll-margin:12px}
 #explorer h2{letter-spacing:-.045em;font-size:clamp(22px,1.9vw,30px);margin-bottom:10px}
@@ -202,7 +202,7 @@ summary{font-weight:bold;color:var(--mint);font-size:16px}
 #matches button{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;margin-bottom:3px;overflow-wrap:anywhere}
 #matches small{font-size:11px;font-weight:500;text-align:right}
 #selection:not([hidden]){display:flex;flex-wrap:wrap;gap:5px 14px;padding:10px 0;margin-top:0;font-size:13px;color:var(--grey)}
-#selection strong{color:white}
+#selection strong,#selection a{color:var(--point,var(--mint))}
 @media(min-width:961px){
  #explorer #query,#explorer select{font-size:14px;height:39px}
 }
@@ -229,7 +229,7 @@ summary{font-weight:bold;color:var(--mint);font-size:16px}
 #selection strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #selection span{grid-row:2;grid-column:1/-1}
 #selection nav{display:flex;gap:14px;grid-row:1;grid-column:2;font-weight:600}
-#graph [data-id]:is(:hover,:focus-visible,[aria-pressed=true]) text{fill:var(--mint)}
+#graph [data-id]:is(:hover,:focus-visible,[aria-pressed=true]) text{fill:var(--point)}
 #graph [data-id] text{paint-order:stroke;stroke:#151719;stroke-width:2px;stroke-linejoin:round}
 #tip{font-size:13px;line-height:1.45}
 @media(max-width:620px){
@@ -549,6 +549,7 @@ function refresh(){
  const view=document.querySelector('[data-view][aria-pressed=true]').textContent
  $('summary').textContent=question+' · '+view+(mode==='overview'?' · Top '+overviewN:'')
  $('highlightTitle').textContent=mode==='trends'?'Explore a category':'Library highlight'
+ $('highlight').style.removeProperty('--point')
  $('selection').classList.remove('selected')
  $('selection').textContent=mode==='trends'?'Select a category to explore its ten libraries.':'Select a point on the chart below to see library details and links.'
  clearSearch()
@@ -570,6 +571,7 @@ function choose(l,origin){
   mode='category'
   refresh()
  }
+ $('highlight').style.setProperty('--point',color(l.i))
  $('selection').classList.add('selected')
  markSelection()
  $('selection').innerHTML=`<strong>${l.n}</strong><span>${focusDetails(l)}</span><nav><a href="https://pypi.org/project/${l.k}/" target="_blank" rel="noopener">PyPI ↗</a><a href="${l.url}" target="_blank" rel="noopener">GitHub ↗</a><a href="https://pypistats.org/packages/${l.k}" target="_blank" rel="noopener">PyPI Stats ↗</a></nav>`
@@ -785,7 +787,7 @@ function draw(){
   let r=overview?(small?3.8:4.7):(small?4.1:5.5)
   const accent=lit.has(p.k)
   let desc=p.n+' · '+describe(byKey[p.k])
-  out+=`<g class="${accent?'answerPoint':'mutedPoint'}" data-id="${p.k}" tabindex="0" role="button" aria-label="${desc.replaceAll('&','&amp;')}">${labels.get(p.k)||''}<g transform="translate(${p.x},${p.y})"><circle r="${r+4}" class="hitArea" fill="transparent" stroke="none"/><path style="--point:${color(p.i)}" d="${path(p.i,r)}" fill="${color(p.i)}" stroke="#151719" stroke-width=".8"/></g></g>`
+  out+=`<g class="${accent?'answerPoint':'mutedPoint'}" data-id="${p.k}" style="--point:${color(p.i)}" tabindex="0" role="button" aria-label="${desc.replaceAll('&','&amp;')}">${labels.get(p.k)||''}<g transform="translate(${p.x},${p.y})"><circle r="${r+4}" class="hitArea" fill="transparent" stroke="none"/><path d="${path(p.i,r)}" fill="${color(p.i)}" stroke="#151719" stroke-width=".8"/></g></g>`
  }
  graph.setAttribute('viewBox','0 0 '+W+' '+H)
  graph.innerHTML=out
@@ -794,6 +796,7 @@ function draw(){
 }
 function tooltip(node){
  let l=byKey[node.dataset.id],tip=$('tip')
+ tip.style.setProperty('--point',color(l.i))
  tip.hidden=false
  tip.innerHTML=`<strong>${l.n}</strong>${l.items?'':l.c+'<br>'}${describe(l)}`
  let p=node.querySelector('circle').getBoundingClientRect(),b=$('canvas').getBoundingClientRect()
