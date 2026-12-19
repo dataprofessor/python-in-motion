@@ -45,7 +45,7 @@ const describe=l=>vertical==='momentum'?value('stars',l.matchedStars??l.stars,tr
 function notes(){
  if(vertical==='momentum')return libraries.filter(l=>l.momentum!=null).length+' of '+libraries.length+' packages have both months. Δ new ★ compares November with October. A dash means missing data. A decline means fewer new stars.'
  const keys=[rank,vertical]
- return (keys.includes('people')?'Contributors can appear in multiple repositories. ':'')+(keys.includes('g')?'Growth compares consecutive 30-day download totals. ':'')+(keys.includes('stars')?'Stars as of Dec 18, 2026.':'')
+ return (keys.includes('people')?'Contributors can appear in multiple repositories. ':'')+(keys.includes('g')?'Growth compares consecutive 30-day download totals. ':'')+(keys.includes('stars')?'Stars as of Dec {{gh_day}}, 2026.':'')
 }
 for(const button of document.querySelectorAll('[data-pair]')){
  button.onclick=()=>{
@@ -482,7 +482,7 @@ function activate(ev){
 }
 graph.onclick=activate
 graph.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();activate(ev)}if(ev.key==='Escape')$('tip').hidden=true}
-$('csv').href=URL.createObjectURL(new Blob(['Category,Download rank,Library,PyPI package,Downloads Nov 17-Dec 16 2026,Downloads Oct 18-Nov 16 2026,Growth percent,Repository,Stars Dec 18 2026,Contributor accounts,Last commit UTC,New stars Oct 2026,New stars Nov 2026,Change in additions\n'+libraries.map(l=>[l.c,l.r,l.n,l.k,l.d,l.b,l.g.toFixed(2),l.url,l.stars,l.people,l.commit,l.oct??"",l.nov??"",l.momentum??""].map(x=>'"'+x+'"').join(',')).join('\n')],{type:'text/csv'}))
+$('csv').href=URL.createObjectURL(new Blob(['Category,Download rank,Library,PyPI package,Downloads Nov 17-Dec 16 2026,Downloads Oct 18-Nov 16 2026,Growth percent,Repository,Stars Dec {{gh_day}} 2026,Contributor accounts,Last commit UTC,New stars Oct 2026,New stars Nov 2026,Change in additions\n'+libraries.map(l=>[l.c,l.r,l.n,l.k,l.d,l.b,l.g.toFixed(2),l.url,l.stars,l.people,l.commit,l.oct??"",l.nov??"",l.momentum??""].map(x=>'"'+x+'"').join(',')).join('\n')],{type:'text/csv'}))
 phone.addEventListener('change',layout)
 if(location.hash==='#rankings')mode='rankings'
 layout();refresh()

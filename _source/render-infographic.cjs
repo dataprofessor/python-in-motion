@@ -27,7 +27,7 @@ const pp=require('puppeteer-core'),path=require('node:path'),{pathToFileURL}=req
  .tabletop{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:18px}
  .tabletop h2{font-size:27px;letter-spacing:-.025em}
  .tabletop span{color:#c9d2d4;font-size:16px}
- .grid{display:grid;grid-template-columns:repeat(${edition==="ai"?4:3},minmax(0,1fr));gap:14px}
+ .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
  .miniCard{background:#212427;border:1px solid #3c4346;border-radius:14px;padding:15px}
  .miniCard h3{display:flex;align-items:center;gap:6px;font-size:17px;letter-spacing:-.025em;padding-bottom:11px;margin:0 0 11px;border-bottom:1px solid #ffffff29}
  .miniCard h3 b{margin-left:auto;font-size:14px;letter-spacing:0}
@@ -44,11 +44,12 @@ const pp=require('puppeteer-core'),path=require('node:path'),{pathToFileURL}=req
  await p.evaluate(edition=>{
  const head=document.querySelector('header'),footer=document.querySelector('.credits'),canvas=$('canvas')
  document.documentElement.dataset.poster=edition
- const description=edition==='ai'?'three most downloaded libraries in each of 20 AI categories':'five most downloaded libraries in each of nine Data & ML categories'
+ const description='three most downloaded libraries in each of '+groups.length+' '+(edition==='ai'?'AI':'Data & ML')+' categories'
  head.querySelector('p:last-child').textContent='The '+description+'. Farther right means more downloads. Higher up means faster growth. Dashed lines show the medians for these '+chartRows().length+' libraries.'
  if(edition==='data-and-ml'){
   const lowest=groups.slice().sort((a,b)=>a.g-b.g)[0]
-  head.querySelector('.lead').textContent=growthLeader.c+' led category growth at '+pct(growthLeader.g)+'. '+lowest.c+' had the largest decline at '+pct(lowest.g)+'.'
+  const driver=lowest.items.slice().sort((a,b)=>(a.d-a.b)-(b.d-b.b))[0]
+  head.querySelector('.lead').textContent=growthLeader.c+' led category growth at '+pct(growthLeader.g)+'. '+lowest.n+' fell '+pct(-lowest.g).replace('+','')+', driven by '+driver.n+'.'
  }
  const main=document.querySelector('main')
  const article=document.querySelector('article')
@@ -57,9 +58,10 @@ const pp=require('puppeteer-core'),path=require('node:path'),{pathToFileURL}=req
  const copy=canvas.cloneNode(true)
  main.replaceChildren(head,copy)
 
+ const shortTitle={'AutoML & optimization':'AutoML & tuning','Cloud ML & deployment':'ML deployment'}
  const grid=document.createElement('div')
  grid.innerHTML='<div class="tabletop"><h2>Top '+defaultDensity+' by 30-day downloads</h2><span>Percentages show growth across all ten libraries in each category.</span></div><div class="grid">'+groups.map(g=>
- '<section class="miniCard" style="--tone:'+color(g.i)+'"><h3>'+icon(g.i)+g.n+'<b class="'+tone(g.g)+'">'+pct(g.g)+'</b></h3>'+g.items.slice(0,defaultDensity).map(l=>
+ '<section class="miniCard" style="--tone:'+color(g.i)+'"><h3>'+icon(g.i)+(shortTitle[g.n]||g.n)+'<b class="'+tone(g.g)+'">'+pct(g.g)+'</b></h3>'+g.items.slice(0,defaultDensity).map(l=>
  '<div class="miniRow"><strong>'+l.n+'</strong><span>'+compact(l.d)+'</span></div><div class="track"><i style="width:'+100*l.d/g.items[0].d+'%"></i></div>').join('')+'</section>').join('')+'</div>'
  main.append(grid)
  main.insertAdjacentHTML('beforeend','<div class="method"><b>SOURCE</b><span>PyPI Stats, excluding mirrors. Nov 17 – Dec 16, 2026 compared with Oct 18 – Nov 16, 2026.</span><b>READING</b><span>Bars compare downloads with the category leader. Downloads include dependencies and automated installs.</span><b>SCALES</b><span>Logarithmic downloads and inverse hyperbolic sine growth. Explore all '+libraries.length+' packages at dataprofessor.github.io/python-in-motion/'+edition+'/</span></div>')

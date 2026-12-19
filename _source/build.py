@@ -18,6 +18,7 @@ def render(slug):
     assert all(len(r['days'])==60 for r in data)
     assert all(sorted(r['r'] for r in data if r['c']==c)==list(range(1,11)) for c in {r['c'] for r in data})
     assert config['default'] in (3,5,10)
+    config.setdefault('gh_day','18')
     fields={k:escape(str(v)) for k,v in config.items()}
     fields.update(libraries=js(data),snapshot=js(snapshot),short=js(labels),
                   count=str(len(data)),categories=str(len(labels)),
