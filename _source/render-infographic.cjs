@@ -27,7 +27,9 @@ const pp=require('puppeteer-core'),path=require('node:path'),{pathToFileURL}=req
  .tabletop{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:18px}
  .tabletop h2{font-size:27px;letter-spacing:-.025em}
  .tabletop span{color:#c9d2d4;font-size:16px}
- .grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+ .grid{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:14px}
+ .miniCard{grid-column:span 4}
+ .miniCard:nth-child(n+16){grid-column:span 5}
  .miniCard{background:#212427;border:1px solid #3c4346;border-radius:14px;padding:15px}
  .miniCard h3{display:flex;align-items:center;gap:6px;font-size:17px;letter-spacing:-.025em;padding-bottom:11px;margin:0 0 11px;border-bottom:1px solid #ffffff29}
  .miniCard h3 b{margin-left:auto;font-size:14px;letter-spacing:0}
@@ -45,6 +47,7 @@ const pp=require('puppeteer-core'),path=require('node:path'),{pathToFileURL}=req
  const head=document.querySelector('header'),footer=document.querySelector('.credits'),canvas=$('canvas')
  document.documentElement.dataset.poster=edition
  const description='three most downloaded libraries in each of '+groups.length+' '+(edition==='ai'?'AI':'Data & ML')+' categories'
+ head.append(head.querySelector('p:not(.lead)'))
  head.querySelector('p:last-child').textContent='The '+description+'. Farther right means more downloads. Higher up means faster growth. Dashed lines show the medians for these '+chartRows().length+' libraries.'
  if(edition==='data-and-ml'){
   const lowest=groups.slice().sort((a,b)=>a.g-b.g)[0]

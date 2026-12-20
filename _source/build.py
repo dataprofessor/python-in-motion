@@ -11,6 +11,9 @@ def js(data):
 def render(slug):
     config=json.loads(read(slug+'.json'))
     data=config.pop('libraries')
+    descriptions=json.loads(read('descriptions.json'))
+    for row in data:
+        row['summary']=descriptions[row['k']]
     snapshot=config.pop('snapshot')
     labels=config.pop('short')
     assert len(data)==len(snapshot)==len(labels)*10

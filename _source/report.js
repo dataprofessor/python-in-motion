@@ -26,7 +26,7 @@ const path=(i,r)=>[
 function icon(i){return '<svg width="16" height="16" viewBox="-8 -8 16 16" aria-hidden="true"><path fill="'+color(i)+'" d="'+path(i,5)+'"/></svg>'}
 const phone=matchMedia('(max-width:960px)')
 let mode='overview',focus=groups[0].items[0]
-for(let g of groups)$('category').add(new Option(g.c,g.c))
+for(const name of [...cats].sort((a,b)=>a.localeCompare(b,'en',{sensitivity:'base'}))) $('category').add(new Option(name,name))
 const defaultDensity={{default}}
 let rankLimit=10,overviewN=defaultDensity
 $('densitySelect').value=String(overviewN)
@@ -88,7 +88,7 @@ const lead=document.querySelector('header .lead')
 const growthLeader=groups.slice().sort((a,b)=>b.g-a.g)[0]
 const fastest=libraries.filter(l=>l.r<=defaultDensity).sort((a,b)=>b.g-a.g)[0]
 const explainable=groups.find(g=>g.c==='Explainable ML')?.items[0]
-const originalLead=growthLeader.c+' led category growth at '+pct(growthLeader.g)+'. '+(explainable?explainable.n+' led <a href="#explainable-ml">Explainable ML</a> with '+compact(explainable.d)+' downloads.':fastest.n+' downloads grew '+fastest.g.toFixed(1)+'%.')
+const originalLead=growthLeader.c+' led category growth at '+pct(growthLeader.g)+'.'
 function insight(rows){
  const {sorted,hits,mx,my}=evaluateRows(rows)
  const l=sorted[0].l,n=rows.length,unit=l.items?'categories':'libraries'
@@ -222,7 +222,7 @@ function refresh(){
  $('highlightTitle').textContent=mode==='trends'?'Explore a category':'Library highlight'
  $('highlight').style.removeProperty('--point')
  $('selection').classList.remove('selected')
- $('selection').textContent=mode==='trends'?'Select a category to explore its ten libraries.':'Select a point on the chart below to see library details and links.'
+ $('selection').textContent=mode==='trends'?'Select a category to explore its ten libraries.':'Select a point below for details and links.'
  clearSearch()
  deepDive()
  draw()
@@ -245,7 +245,8 @@ function choose(l,origin){
  $('highlight').style.setProperty('--point',color(l.i))
  $('selection').classList.add('selected')
  markSelection()
- $('selection').innerHTML=`<strong>${l.n}</strong><span>${focusDetails(l)}</span><nav><a href="https://pypi.org/project/${l.k}/" target="_blank" rel="noopener">PyPI ↗</a><a href="${l.url}" target="_blank" rel="noopener">GitHub ↗</a><a href="https://pypistats.org/packages/${l.k}" target="_blank" rel="noopener">PyPI Stats ↗</a></nav>`
+ $('selection').innerHTML=`<strong>${l.n}</strong><div class="purpose"></div><span>${focusDetails(l)}</span><nav><a href="https://pypi.org/project/${l.k}/" target="_blank" rel="noopener">PyPI ↗</a><a href="${l.url}" target="_blank" rel="noopener">GitHub ↗</a><a href="https://pypistats.org/packages/${l.k}" target="_blank" rel="noopener">PyPI Stats ↗</a></nav>`
+ $('selection').querySelector('.purpose').textContent=l.summary
  if(origin!=='point')showResults()
 }
 function category(i,jump=false){
@@ -376,7 +377,7 @@ function draw(){
   return `<text x="${x}" y="${y}" font-size="${sz}" text-anchor="${a}" fill="${fill}" font-weight="${weight}">${s.replaceAll('&','&amp;').replaceAll('<','&lt;')}</text>`
  }
  function line(x,y,u,v,stroke,dash=''){return `<line x1="${x}" y1="${y}" x2="${u}" y2="${v}" stroke="${stroke}" stroke-dasharray="${dash}"/>`}
- for(let [x,y,w,h,c] of [[L,T,mx-L,my-T,'#192732'],[mx,T,R-mx,my-T,'#132e29'],[L,my,mx-L,B-my,'#24212f'],[mx,my,R-mx,B-my,'#302225']])out+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${radar?(x===mx&&y===my?'#13443c':'#1c2229'):c}"/>`
+ for(let [x,y,w,h,c] of [[L,T,mx-L,my-T,'#1a232a'],[mx,T,R-mx,my-T,'#172a26'],[L,my,mx-L,B-my,'#21202a'],[mx,my,R-mx,B-my,'#2b2023']])out+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${radar?(x===mx&&y===my?'#13443c':'#1c2229'):c}"/>`
  function ticks(k,values){
   if(k==='momentum')return [-50000,-20000,-10000,-5000,-2000,-1000,-500,-200,-100,-50,-20,-10,-5,-2,-1,0,1,2,5,10,20,50,100,200,500,1000,2000,5000,10000,20000,50000]
   if(k!=='g')return [0,...Array.from({length:11},(_,i)=>[1,2,5].map(m=>m*10**i)).flat()]
@@ -390,13 +391,13 @@ function draw(){
  for(let v of ticks(xKey,xs)){
   const x=px(v)
   if(x<L||x>R||x-last<(small?46:65))continue
-  last=x;out+=line(x,T,x,B,'#ffffff15')+text(x,B+21,tickLabel(xKey,v),tick,'middle')
+  last=x;out+=line(x,T,x,B,'#ffffff0f')+text(x,B+21,tickLabel(xKey,v),tick,'middle')
  }
  last=Infinity
  for(let v of ticks(yKey,ys)){
   const y=py(v)
   if(y<T+6||y>B-6||last-y<24)continue
-  last=y;out+=line(L,y,R,y,'#ffffff15')+text(L-6,y+4,tickLabel(yKey,v),tick,'end')
+  last=y;out+=line(L,y,R,y,'#ffffff0f')+text(L-6,y+4,tickLabel(yKey,v),tick,'end')
  }
  if(momentum&&py(0)>T&&py(0)<B)out+=line(L,py(0),R,py(0),'#ffffff88')
  out+=line(mx,T,mx,B,'#c5d5d6ac','4 5')+line(L,my,R,my,'#c5d5d6ac','4 5')
